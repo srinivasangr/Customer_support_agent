@@ -1,0 +1,12 @@
+# Secrets and local settings (each folder also has its own .gitignore)
+.env
+.env.local
+**/.env
+**/.env.local
+terraform.tfvars
+.claude/settings.local.json
+
+# Generated
+*.db
+__pycache__/
+node_modules/

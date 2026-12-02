@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+.env.local
+public/moonshine/
+*.tsbuildinfo
+next-env.d.ts

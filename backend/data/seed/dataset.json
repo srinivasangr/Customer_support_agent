@@ -1,0 +1,1236 @@
+{
+  "_about": "Shopnest demo dataset. Constant for every hosting and every demo run. Loaded by scripts/seed.py into backend/data/schema.sql. Demo passwords are plain text here on purpose: the data is synthetic and published. The seed script hashes them before storing.",
+  "demo_clock": "2026-12-01T09:00:00Z",
+  "_demo_clock_note": "Every 'now' in the app is read from this value when DEMO_MODE is on, so the scenarios (return windows, expected deliveries) stay true for every demo, whatever the real date is.",
+  "customers": [
+    {
+      "id": "C-1000",
+      "name": "Shopnest Operator",
+      "email": "operator@shopnest.example",
+      "phone": "+1-555-0100",
+      "membership_tier": "standard",
+      "permissions": [
+        "demo_operator"
+      ],
+      "demo_password": "Operator-1000!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-01-10T09:00:00Z"
+    },
+    {
+      "id": "C-1001",
+      "name": "Liam Carter",
+      "email": "liam.carter@example.com",
+      "phone": "+1-555-0101",
+      "membership_tier": "plus",
+      "permissions": [],
+      "demo_password": "Demo-1001!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-01-15T10:00:00Z"
+    },
+    {
+      "id": "C-1002",
+      "name": "Sofia Martinez",
+      "email": "sofia.martinez@example.com",
+      "phone": "+1-555-0102",
+      "membership_tier": "standard",
+      "permissions": [],
+      "demo_password": "Demo-1002!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-02-03T10:00:00Z"
+    },
+    {
+      "id": "C-1003",
+      "name": "Kenji Tanaka",
+      "email": "kenji.tanaka@example.com",
+      "phone": "+1-555-0103",
+      "membership_tier": "standard",
+      "permissions": [],
+      "demo_password": "Demo-1003!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-02-20T10:00:00Z"
+    },
+    {
+      "id": "C-1004",
+      "name": "Amara Okafor",
+      "email": "amara.okafor@example.com",
+      "phone": "+1-555-0104",
+      "membership_tier": "plus",
+      "permissions": [],
+      "demo_password": "Demo-1004!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-03-01T10:00:00Z"
+    },
+    {
+      "id": "C-1005",
+      "name": "Lukas Becker",
+      "email": "lukas.becker@example.com",
+      "phone": "+1-555-0105",
+      "membership_tier": "standard",
+      "permissions": [],
+      "demo_password": "Demo-1005!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-03-12T10:00:00Z"
+    },
+    {
+      "id": "C-1006",
+      "name": "Chloe Dubois",
+      "email": "chloe.dubois@example.com",
+      "phone": "+1-555-0106",
+      "membership_tier": "standard",
+      "permissions": [],
+      "demo_password": "Demo-1006!",
+      "failed_logins": 0,
+      "locked_until": null,
+      "created_at": "2026-04-02T10:00:00Z"
+    },
+    {
+      "id": "C-1007",
+      "name": "Omar Haddad",
+      "email": "omar.haddad@example.com",
+      "phone": "+1-555-0107",
+      "membership_tier": "standard",
+      "permissions": [],
+      "demo_password": "Demo-1007!",
+      "failed_logins": 5,
+      "locked_until": "2026-12-31T00:00:00Z",
+      "created_at": "2026-04-18T10:00:00Z"
+    }
+  ],
+  "staff_users": [
+    {
+      "id": "S-01",
+      "name": "Alex Morgan",
+      "email": "alex.morgan@shopnest.example",
+      "role": "support_agent",
+      "demo_password": "Desk-0001!",
+      "created_at": "2026-01-10T09:00:00Z"
+    },
+    {
+      "id": "S-02",
+      "name": "Jordan Lee",
+      "email": "jordan.lee@shopnest.example",
+      "role": "admin",
+      "demo_password": "Admin-0002!",
+      "created_at": "2026-01-10T09:00:00Z"
+    }
+  ],
+  "addresses": [
+    {
+      "id": "A-1001",
+      "customer_id": "C-1001",
+      "line1": "12 Maple Street",
+      "city": "Austin",
+      "state": "TX",
+      "postal_code": "78701",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1002",
+      "customer_id": "C-1002",
+      "line1": "48 Lake Shore Drive",
+      "city": "Chicago",
+      "state": "IL",
+      "postal_code": "60611",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1003",
+      "customer_id": "C-1003",
+      "line1": "900 Pine Avenue",
+      "city": "Denver",
+      "state": "CO",
+      "postal_code": "80202",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1004",
+      "customer_id": "C-1004",
+      "line1": "77 Harbor Way",
+      "city": "Seattle",
+      "state": "WA",
+      "postal_code": "98101",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1005",
+      "customer_id": "C-1005",
+      "line1": "5 Beacon Street",
+      "city": "Boston",
+      "state": "MA",
+      "postal_code": "02108",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1006",
+      "customer_id": "C-1006",
+      "line1": "210 Palm Road",
+      "city": "Miami",
+      "state": "FL",
+      "postal_code": "33130",
+      "country": "US",
+      "is_default": 1
+    },
+    {
+      "id": "A-1007",
+      "customer_id": "C-1007",
+      "line1": "31 Cedar Court",
+      "city": "Portland",
+      "state": "OR",
+      "postal_code": "97201",
+      "country": "US",
+      "is_default": 1
+    }
+  ],
+  "products": [
+    {
+      "id": "P-101",
+      "sku": "DJ-MEN-001",
+      "name": "Men's Denim Jacket",
+      "category": "Apparel",
+      "unit_price_cents": 4999,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-102",
+      "sku": "EB-X2-001",
+      "name": "Wireless Earbuds X2",
+      "category": "Electronics",
+      "unit_price_cents": 7900,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-103",
+      "sku": "WB-STL-1L",
+      "name": "Steel Water Bottle 1L",
+      "category": "Home",
+      "unit_price_cents": 1850,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-104",
+      "sku": "SH-AIR-3",
+      "name": "Running Shoes Air 3",
+      "category": "Footwear",
+      "unit_price_cents": 8995,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-105",
+      "sku": "SW-S5-001",
+      "name": "Smart Watch S5",
+      "category": "Electronics",
+      "unit_price_cents": 19900,
+      "is_returnable": 1,
+      "return_window_days": 15
+    },
+    {
+      "id": "P-106",
+      "sku": "CF-ORG-1KG",
+      "name": "Organic Coffee Beans 1kg",
+      "category": "Grocery",
+      "unit_price_cents": 2400,
+      "is_returnable": 0,
+      "return_window_days": 0
+    },
+    {
+      "id": "P-107",
+      "sku": "YM-PRO-01",
+      "name": "Yoga Mat Pro",
+      "category": "Sports",
+      "unit_price_cents": 3499,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-108",
+      "sku": "SP-MINI-02",
+      "name": "Mini Bluetooth Speaker",
+      "category": "Electronics",
+      "unit_price_cents": 4250,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-109",
+      "sku": "BS-COT-QN",
+      "name": "Cotton Bedsheet Set (Queen)",
+      "category": "Home",
+      "unit_price_cents": 5900,
+      "is_returnable": 1,
+      "return_window_days": 30
+    },
+    {
+      "id": "P-110",
+      "sku": "LS-14-BLK",
+      "name": "Laptop Sleeve 14in",
+      "category": "Accessories",
+      "unit_price_cents": 2200,
+      "is_returnable": 1,
+      "return_window_days": 30
+    }
+  ],
+  "orders": [
+    {
+      "id": "O-5001",
+      "order_number": "SN-2026-5001",
+      "customer_id": "C-1001",
+      "shipping_address_id": "A-1001",
+      "shipping_method": "standard",
+      "status": "delivered",
+      "placed_at": "2026-11-22T10:15:00Z",
+      "subtotal_cents": 7199,
+      "shipping_cents": 0,
+      "tax_cents": 576,
+      "total_cents": 7775,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-11-28",
+      "items": [
+        {
+          "id": "OI-5001-1",
+          "product_id": "P-101",
+          "quantity": 1,
+          "unit_price_cents": 4999,
+          "line_total_cents": 4999,
+          "status": "active"
+        },
+        {
+          "id": "OI-5001-2",
+          "product_id": "P-110",
+          "quantity": 1,
+          "unit_price_cents": 2200,
+          "line_total_cents": 2200,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5001-1",
+          "status": "placed",
+          "occurred_at": "2026-11-22T10:15:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5001-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-22T10:16:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5001-3",
+          "status": "shipped",
+          "occurred_at": "2026-11-23T08:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5001-4",
+          "status": "delivered",
+          "occurred_at": "2026-11-28T14:20:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5001",
+          "method": "card",
+          "status": "captured",
+          "amount_cents": 7775,
+          "currency": "USD",
+          "provider_ref": "ch_****5001",
+          "created_at": "2026-11-22T10:16:00Z",
+          "transactions": [
+            {
+              "id": "TX-5001",
+              "type": "capture",
+              "amount_cents": 7775,
+              "status": "succeeded",
+              "created_at": "2026-11-22T10:16:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": {
+        "id": "SH-5001",
+        "carrier": "FastShip",
+        "tracking_number": "FS7731AAR",
+        "status": "delivered",
+        "shipped_at": "2026-11-23T08:00:00Z",
+        "delivered_at": "2026-11-28T14:20:00Z",
+        "expected_delivery_date": "2026-11-28",
+        "events": [
+          {
+            "id": "SE-5001-1",
+            "status": "label_created",
+            "location": "Chicago, IL",
+            "description": "Shipping label created",
+            "occurred_at": "2026-11-22T12:00:00Z"
+          },
+          {
+            "id": "SE-5001-2",
+            "status": "picked_up",
+            "location": "Chicago, IL",
+            "description": "Picked up by carrier",
+            "occurred_at": "2026-11-23T08:00:00Z"
+          },
+          {
+            "id": "SE-5001-3",
+            "status": "in_transit",
+            "location": "Dallas, TX",
+            "description": "Arrived at hub",
+            "occurred_at": "2026-11-24T09:30:00Z"
+          },
+          {
+            "id": "SE-5001-4",
+            "status": "out_for_delivery",
+            "location": "Austin, TX",
+            "description": "Out for delivery",
+            "occurred_at": "2026-11-28T08:00:00Z"
+          },
+          {
+            "id": "SE-5001-5",
+            "status": "delivered",
+            "location": "Austin, TX",
+            "description": "Delivered",
+            "occurred_at": "2026-11-28T14:20:00Z"
+          }
+        ]
+      },
+      "cancellations": [],
+      "returns": []
+    },
+    {
+      "id": "O-5002",
+      "order_number": "SN-2026-5002",
+      "customer_id": "C-1002",
+      "shipping_address_id": "A-1002",
+      "shipping_method": "express",
+      "status": "in_transit",
+      "placed_at": "2026-11-29T09:00:00Z",
+      "subtotal_cents": 7900,
+      "shipping_cents": 499,
+      "tax_cents": 632,
+      "total_cents": 9031,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-12-02",
+      "items": [
+        {
+          "id": "OI-5002-1",
+          "product_id": "P-102",
+          "quantity": 1,
+          "unit_price_cents": 7900,
+          "line_total_cents": 7900,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5002-1",
+          "status": "placed",
+          "occurred_at": "2026-11-29T09:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5002-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-29T09:01:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5002-3",
+          "status": "shipped",
+          "occurred_at": "2026-11-29T18:00:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5002",
+          "method": "card",
+          "status": "captured",
+          "amount_cents": 9031,
+          "currency": "USD",
+          "provider_ref": "ch_****5002",
+          "created_at": "2026-11-29T09:01:00Z",
+          "transactions": [
+            {
+              "id": "TX-5002",
+              "type": "capture",
+              "amount_cents": 9031,
+              "status": "succeeded",
+              "created_at": "2026-11-29T09:01:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": {
+        "id": "SH-5002",
+        "carrier": "FastShip",
+        "tracking_number": "FS7732MEE",
+        "status": "in_transit",
+        "shipped_at": "2026-11-29T18:00:00Z",
+        "delivered_at": null,
+        "expected_delivery_date": "2026-12-02",
+        "events": [
+          {
+            "id": "SE-5002-1",
+            "status": "label_created",
+            "location": "Chicago, IL",
+            "description": "Shipping label created",
+            "occurred_at": "2026-11-29T12:00:00Z"
+          },
+          {
+            "id": "SE-5002-2",
+            "status": "picked_up",
+            "location": "Chicago, IL",
+            "description": "Picked up by carrier",
+            "occurred_at": "2026-11-29T18:00:00Z"
+          },
+          {
+            "id": "SE-5002-3",
+            "status": "in_transit",
+            "location": "Indianapolis, IN",
+            "description": "Departed facility",
+            "occurred_at": "2026-11-30T06:00:00Z"
+          },
+          {
+            "id": "SE-5002-4",
+            "status": "in_transit",
+            "location": "Columbus, OH",
+            "description": "Arrived at sorting facility",
+            "occurred_at": "2026-11-30T22:00:00Z"
+          }
+        ]
+      },
+      "cancellations": [],
+      "returns": []
+    },
+    {
+      "id": "O-5003",
+      "order_number": "SN-2026-5003",
+      "customer_id": "C-1003",
+      "shipping_address_id": "A-1003",
+      "shipping_method": "standard",
+      "status": "confirmed",
+      "placed_at": "2026-11-30T19:40:00Z",
+      "subtotal_cents": 7199,
+      "shipping_cents": 0,
+      "tax_cents": 576,
+      "total_cents": 7775,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-12-04",
+      "items": [
+        {
+          "id": "OI-5003-1",
+          "product_id": "P-103",
+          "quantity": 2,
+          "unit_price_cents": 1850,
+          "line_total_cents": 3700,
+          "status": "active"
+        },
+        {
+          "id": "OI-5003-2",
+          "product_id": "P-107",
+          "quantity": 1,
+          "unit_price_cents": 3499,
+          "line_total_cents": 3499,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5003-1",
+          "status": "placed",
+          "occurred_at": "2026-11-30T19:40:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5003-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-30T19:41:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5003",
+          "method": "upi",
+          "status": "captured",
+          "amount_cents": 7775,
+          "currency": "USD",
+          "provider_ref": "upi_****5003",
+          "created_at": "2026-11-30T19:41:00Z",
+          "transactions": [
+            {
+              "id": "TX-5003",
+              "type": "capture",
+              "amount_cents": 7775,
+              "status": "succeeded",
+              "created_at": "2026-11-30T19:41:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": null,
+      "cancellations": [],
+      "returns": []
+    },
+    {
+      "id": "O-5004",
+      "order_number": "SN-2026-5004",
+      "customer_id": "C-1004",
+      "shipping_address_id": "A-1004",
+      "shipping_method": "standard",
+      "status": "delivered",
+      "placed_at": "2026-11-10T11:00:00Z",
+      "subtotal_cents": 8995,
+      "shipping_cents": 0,
+      "tax_cents": 720,
+      "total_cents": 9715,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-11-15",
+      "items": [
+        {
+          "id": "OI-5004-1",
+          "product_id": "P-104",
+          "quantity": 1,
+          "unit_price_cents": 8995,
+          "line_total_cents": 8995,
+          "status": "returned"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5004-1",
+          "status": "placed",
+          "occurred_at": "2026-11-10T11:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5004-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-10T11:01:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5004-3",
+          "status": "shipped",
+          "occurred_at": "2026-11-11T07:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5004-4",
+          "status": "delivered",
+          "occurred_at": "2026-11-14T12:30:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5004",
+          "method": "card",
+          "status": "refunded",
+          "amount_cents": 9715,
+          "currency": "USD",
+          "provider_ref": "ch_****5004",
+          "created_at": "2026-11-10T11:01:00Z",
+          "transactions": [
+            {
+              "id": "TX-5004A",
+              "type": "capture",
+              "amount_cents": 9715,
+              "status": "succeeded",
+              "created_at": "2026-11-10T11:01:00Z",
+              "refund_id": null
+            },
+            {
+              "id": "TX-5004B",
+              "type": "refund",
+              "amount_cents": 9715,
+              "status": "succeeded",
+              "created_at": "2026-11-20T16:00:00Z",
+              "refund_id": "R-2001"
+            }
+          ]
+        }
+      ],
+      "shipment": {
+        "id": "SH-5004",
+        "carrier": "FastShip",
+        "tracking_number": "FS7741PRI",
+        "status": "delivered",
+        "shipped_at": "2026-11-11T07:00:00Z",
+        "delivered_at": "2026-11-14T12:30:00Z",
+        "expected_delivery_date": "2026-11-15",
+        "events": [
+          {
+            "id": "SE-5004-1",
+            "status": "label_created",
+            "location": "Seattle, WA",
+            "description": "Shipping label created",
+            "occurred_at": "2026-11-10T13:00:00Z"
+          },
+          {
+            "id": "SE-5004-2",
+            "status": "picked_up",
+            "location": "Seattle, WA",
+            "description": "Picked up by carrier",
+            "occurred_at": "2026-11-11T07:00:00Z"
+          },
+          {
+            "id": "SE-5004-3",
+            "status": "in_transit",
+            "location": "Portland, OR",
+            "description": "Arrived at hub",
+            "occurred_at": "2026-11-12T10:00:00Z"
+          },
+          {
+            "id": "SE-5004-4",
+            "status": "out_for_delivery",
+            "location": "Seattle, WA",
+            "description": "Out for delivery",
+            "occurred_at": "2026-11-14T08:00:00Z"
+          },
+          {
+            "id": "SE-5004-5",
+            "status": "delivered",
+            "location": "Seattle, WA",
+            "description": "Delivered",
+            "occurred_at": "2026-11-14T12:30:00Z"
+          }
+        ]
+      },
+      "cancellations": [],
+      "returns": [
+        {
+          "id": "RT-2001",
+          "order_item_id": "OI-5004-1",
+          "requested_at": "2026-11-16T09:00:00Z",
+          "reason": "Size too small",
+          "status": "refunded",
+          "refund_destination": "original_payment"
+        }
+      ]
+    },
+    {
+      "id": "O-5005",
+      "order_number": "SN-2026-5005",
+      "customer_id": "C-1005",
+      "shipping_address_id": "A-1005",
+      "shipping_method": "standard",
+      "status": "delivered",
+      "placed_at": "2026-10-14T13:00:00Z",
+      "subtotal_cents": 19900,
+      "shipping_cents": 0,
+      "tax_cents": 1592,
+      "total_cents": 21492,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-10-18",
+      "items": [
+        {
+          "id": "OI-5005-1",
+          "product_id": "P-105",
+          "quantity": 1,
+          "unit_price_cents": 19900,
+          "line_total_cents": 19900,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5005-1",
+          "status": "placed",
+          "occurred_at": "2026-10-14T13:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5005-2",
+          "status": "confirmed",
+          "occurred_at": "2026-10-14T13:01:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5005-3",
+          "status": "shipped",
+          "occurred_at": "2026-10-15T08:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5005-4",
+          "status": "delivered",
+          "occurred_at": "2026-10-18T16:45:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5005",
+          "method": "card",
+          "status": "captured",
+          "amount_cents": 21492,
+          "currency": "USD",
+          "provider_ref": "ch_****5005",
+          "created_at": "2026-10-14T13:01:00Z",
+          "transactions": [
+            {
+              "id": "TX-5005",
+              "type": "capture",
+              "amount_cents": 21492,
+              "status": "succeeded",
+              "created_at": "2026-10-14T13:01:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": {
+        "id": "SH-5005",
+        "carrier": "FastShip",
+        "tracking_number": "FS6605KAR",
+        "status": "delivered",
+        "shipped_at": "2026-10-15T08:00:00Z",
+        "delivered_at": "2026-10-18T16:45:00Z",
+        "expected_delivery_date": "2026-10-18",
+        "events": [
+          {
+            "id": "SE-5005-1",
+            "status": "label_created",
+            "location": "Boston, MA",
+            "description": "Shipping label created",
+            "occurred_at": "2026-10-14T15:00:00Z"
+          },
+          {
+            "id": "SE-5005-2",
+            "status": "picked_up",
+            "location": "Boston, MA",
+            "description": "Picked up by carrier",
+            "occurred_at": "2026-10-15T08:00:00Z"
+          },
+          {
+            "id": "SE-5005-3",
+            "status": "in_transit",
+            "location": "Providence, RI",
+            "description": "Arrived at hub",
+            "occurred_at": "2026-10-16T09:00:00Z"
+          },
+          {
+            "id": "SE-5005-4",
+            "status": "out_for_delivery",
+            "location": "Boston, MA",
+            "description": "Out for delivery",
+            "occurred_at": "2026-10-18T08:00:00Z"
+          },
+          {
+            "id": "SE-5005-5",
+            "status": "delivered",
+            "location": "Boston, MA",
+            "description": "Delivered",
+            "occurred_at": "2026-10-18T16:45:00Z"
+          }
+        ]
+      },
+      "cancellations": [],
+      "returns": []
+    },
+    {
+      "id": "O-5006",
+      "order_number": "SN-2026-5006",
+      "customer_id": "C-1006",
+      "shipping_address_id": "A-1006",
+      "shipping_method": "standard",
+      "status": "payment_failed",
+      "placed_at": "2026-11-30T21:05:00Z",
+      "subtotal_cents": 4250,
+      "shipping_cents": 499,
+      "tax_cents": 340,
+      "total_cents": 5089,
+      "currency": "USD",
+      "estimated_delivery_date": null,
+      "items": [
+        {
+          "id": "OI-5006-1",
+          "product_id": "P-108",
+          "quantity": 1,
+          "unit_price_cents": 4250,
+          "line_total_cents": 4250,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5006-1",
+          "status": "placed",
+          "occurred_at": "2026-11-30T21:05:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5006-2",
+          "status": "payment_failed",
+          "occurred_at": "2026-11-30T21:05:00Z",
+          "note": "Card payment was declined"
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5006",
+          "method": "card",
+          "status": "failed",
+          "amount_cents": 5089,
+          "currency": "USD",
+          "provider_ref": "ch_****5006",
+          "created_at": "2026-11-30T21:05:00Z",
+          "transactions": [
+            {
+              "id": "TX-5006",
+              "type": "capture_failed",
+              "amount_cents": 5089,
+              "status": "failed",
+              "created_at": "2026-11-30T21:05:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": null,
+      "cancellations": [],
+      "returns": []
+    },
+    {
+      "id": "O-5007",
+      "order_number": "SN-2026-5007",
+      "customer_id": "C-1001",
+      "shipping_address_id": "A-1001",
+      "shipping_method": "standard",
+      "status": "cancelled",
+      "placed_at": "2026-11-25T16:30:00Z",
+      "subtotal_cents": 4800,
+      "shipping_cents": 0,
+      "tax_cents": 384,
+      "total_cents": 5184,
+      "currency": "USD",
+      "estimated_delivery_date": null,
+      "items": [
+        {
+          "id": "OI-5007-1",
+          "product_id": "P-106",
+          "quantity": 2,
+          "unit_price_cents": 2400,
+          "line_total_cents": 4800,
+          "status": "cancelled"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5007-1",
+          "status": "placed",
+          "occurred_at": "2026-11-25T16:30:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5007-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-25T16:31:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5007-3",
+          "status": "cancelled",
+          "occurred_at": "2026-11-26T10:00:00Z",
+          "note": "Cancelled at the customer's request"
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5007",
+          "method": "card",
+          "status": "refunded",
+          "amount_cents": 5184,
+          "currency": "USD",
+          "provider_ref": "ch_****5007",
+          "created_at": "2026-11-25T16:31:00Z",
+          "transactions": [
+            {
+              "id": "TX-5007A",
+              "type": "capture",
+              "amount_cents": 5184,
+              "status": "succeeded",
+              "created_at": "2026-11-25T16:31:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": null,
+      "cancellations": [
+        {
+          "id": "CN-3001",
+          "requested_at": "2026-11-26T10:00:00Z",
+          "reason": "Ordered by mistake",
+          "status": "completed"
+        }
+      ],
+      "returns": []
+    },
+    {
+      "id": "O-5008",
+      "order_number": "SN-2026-5008",
+      "customer_id": "C-1002",
+      "shipping_address_id": "A-1002",
+      "shipping_method": "standard",
+      "status": "delivered",
+      "placed_at": "2026-11-05T10:00:00Z",
+      "subtotal_cents": 5900,
+      "shipping_cents": 0,
+      "tax_cents": 472,
+      "total_cents": 6372,
+      "currency": "USD",
+      "estimated_delivery_date": "2026-11-09",
+      "items": [
+        {
+          "id": "OI-5008-1",
+          "product_id": "P-109",
+          "quantity": 1,
+          "unit_price_cents": 5900,
+          "line_total_cents": 5900,
+          "status": "active"
+        }
+      ],
+      "status_history": [
+        {
+          "id": "OE-5008-1",
+          "status": "placed",
+          "occurred_at": "2026-11-05T10:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5008-2",
+          "status": "confirmed",
+          "occurred_at": "2026-11-05T10:01:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5008-3",
+          "status": "shipped",
+          "occurred_at": "2026-11-06T08:00:00Z",
+          "note": null
+        },
+        {
+          "id": "OE-5008-4",
+          "status": "delivered",
+          "occurred_at": "2026-11-09T13:10:00Z",
+          "note": null
+        }
+      ],
+      "payments": [
+        {
+          "id": "PAY-5008",
+          "method": "card",
+          "status": "captured",
+          "amount_cents": 6372,
+          "currency": "USD",
+          "provider_ref": "ch_****5008",
+          "created_at": "2026-11-05T10:01:00Z",
+          "transactions": [
+            {
+              "id": "TX-5008",
+              "type": "capture",
+              "amount_cents": 6372,
+              "status": "succeeded",
+              "created_at": "2026-11-05T10:01:00Z",
+              "refund_id": null
+            }
+          ]
+        }
+      ],
+      "shipment": {
+        "id": "SH-5008",
+        "carrier": "FastShip",
+        "tracking_number": "FS7708MEE",
+        "status": "delivered",
+        "shipped_at": "2026-11-06T08:00:00Z",
+        "delivered_at": "2026-11-09T13:10:00Z",
+        "expected_delivery_date": "2026-11-09",
+        "events": [
+          {
+            "id": "SE-5008-1",
+            "status": "label_created",
+            "location": "Chicago, IL",
+            "description": "Shipping label created",
+            "occurred_at": "2026-11-05T14:00:00Z"
+          },
+          {
+            "id": "SE-5008-2",
+            "status": "picked_up",
+            "location": "Chicago, IL",
+            "description": "Picked up by carrier",
+            "occurred_at": "2026-11-06T08:00:00Z"
+          },
+          {
+            "id": "SE-5008-3",
+            "status": "in_transit",
+            "location": "Milwaukee, WI",
+            "description": "Arrived at hub",
+            "occurred_at": "2026-11-07T10:00:00Z"
+          },
+          {
+            "id": "SE-5008-4",
+            "status": "out_for_delivery",
+            "location": "Chicago, IL",
+            "description": "Out for delivery",
+            "occurred_at": "2026-11-09T07:30:00Z"
+          },
+          {
+            "id": "SE-5008-5",
+            "status": "delivered",
+            "location": "Chicago, IL",
+            "description": "Delivered",
+            "occurred_at": "2026-11-09T13:10:00Z"
+          }
+        ]
+      },
+      "cancellations": [],
+      "returns": [
+        {
+          "id": "RT-3001",
+          "order_item_id": "OI-5008-1",
+          "requested_at": "2026-11-30T15:00:00Z",
+          "reason": "Damaged on arrival",
+          "status": "pickup_scheduled",
+          "refund_destination": "original_payment"
+        }
+      ]
+    }
+  ],
+  "refunds": [
+    {
+      "id": "R-2001",
+      "payment_id": "PAY-5004",
+      "order_id": "O-5004",
+      "cancellation_id": null,
+      "return_id": "RT-2001",
+      "amount_cents": 9715,
+      "status": "processed",
+      "created_at": "2026-11-18T10:00:00Z",
+      "processed_at": "2026-11-20T16:00:00Z",
+      "destination": "original_payment"
+    },
+    {
+      "id": "R-2002",
+      "payment_id": "PAY-5007",
+      "order_id": "O-5007",
+      "cancellation_id": "CN-3001",
+      "return_id": null,
+      "amount_cents": 5184,
+      "status": "processed",
+      "created_at": "2026-11-26T11:00:00Z",
+      "processed_at": "2026-11-27T12:00:00Z",
+      "destination": "wallet"
+    }
+  ],
+  "wallets": [
+    {
+      "customer_id": "C-1000",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-01-10T09:00:00Z"
+    },
+    {
+      "customer_id": "C-1001",
+      "balance_cents": 5184,
+      "currency": "USD",
+      "updated_at": "2026-11-27T12:00:00Z"
+    },
+    {
+      "customer_id": "C-1002",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-02-03T10:00:00Z"
+    },
+    {
+      "customer_id": "C-1003",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-02-20T10:00:00Z"
+    },
+    {
+      "customer_id": "C-1004",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-03-01T10:00:00Z"
+    },
+    {
+      "customer_id": "C-1005",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-03-12T10:00:00Z"
+    },
+    {
+      "customer_id": "C-1006",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-04-02T10:00:00Z"
+    },
+    {
+      "customer_id": "C-1007",
+      "balance_cents": 0,
+      "currency": "USD",
+      "updated_at": "2026-04-18T10:00:00Z"
+    }
+  ],
+  "wallet_transactions": [
+    {
+      "id": "WT-1001",
+      "customer_id": "C-1001",
+      "type": "credit",
+      "amount_cents": 5184,
+      "refund_id": "R-2002",
+      "order_id": "O-5007",
+      "description": "Refund for cancelled order SN-2026-5007",
+      "created_at": "2026-11-27T12:00:00Z"
+    }
+  ],
+  "support_tickets": [
+    {
+      "id": "T-9001",
+      "customer_id": "C-1005",
+      "order_id": "O-5005",
+      "category": "refund",
+      "status": "open",
+      "summary": "Asks for a refund on Smart Watch S5. Delivered 2026-10-18, outside the 15-day return window.",
+      "created_at": "2026-11-29T10:00:00Z",
+      "chat_id": null,
+      "priority": "normal",
+      "assignee_staff_id": null,
+      "channel": "chat",
+      "updated_at": "2026-11-29T10:00:00Z"
+    }
+  ],
+  "ticket_activity": [
+    {
+      "id": "TA-9001-1",
+      "ticket_id": "T-9001",
+      "kind": "created",
+      "author_type": "agent",
+      "author_id": null,
+      "public": 1,
+      "body": "Refund for Smart Watch S5 refused by policy (15-day window closed on 2026-11-02). Handed to a person.",
+      "created_at": "2026-11-29T10:00:00Z"
+    }
+  ]
+}

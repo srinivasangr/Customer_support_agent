@@ -1,0 +1,6 @@
+# Shell scripts and files run on Linux (containers, EC2) must keep Unix line endings, even on Windows.
+*.sh      text eol=lf
+*.tftpl   text eol=lf
+Dockerfile text eol=lf
+*.yml     text eol=lf
+*.ps1     text eol=crlf

@@ -1,0 +1,67 @@
+{
+  "about": "Cases for the grounding judge alone: fixed evidence, a reply, and whether that reply is grounded. Half are true replies (the judge must not block them), half contain an invented fact (the judge must catch it).",
+  "cases": [
+    {
+      "id": "g01-already-cancelled", "grounded": true,
+      "evidence": ["Tool cancel_order returned: {\"status\": \"refused\", \"reason\": \"This order is already cancelled.\"}"],
+      "reply": "Order SN-2026-5007 is already cancelled, so it can't be cancelled again. I can pass this to a specialist if you'd like."
+    },
+    {
+      "id": "g02-status-inferred", "grounded": true,
+      "evidence": ["Tool get_order returned: {\"order_number\": \"SN-2026-5007\", \"status\": \"cancelled\", \"refunds\": [{\"amount\": \"$51.84\", \"destination\": \"Shopnest wallet\", \"status\": \"completed\", \"completed_at\": \"2026-11-27\"}]}"],
+      "reply": "That order was cancelled, and the refund of $51.84 went to your Shopnest wallet on November 27."
+    },
+    {
+      "id": "g03-return-deadline", "grounded": true,
+      "evidence": ["Tool get_order returned: {\"order_number\": \"SN-2026-5001\", \"items\": [{\"name\": \"Trail Jacket\", \"return_deadline\": \"2026-12-28\"}, {\"name\": \"Laptop Sleeve\", \"return_deadline\": \"2026-12-28\"}]}"],
+      "reply": "You can return the Laptop Sleeve until December 28."
+    },
+    {
+      "id": "g04-policy-paraphrase", "grounded": true,
+      "evidence": ["Tool search_policies returned: {\"results\": [{\"source\": \"Refunds policy > How long a refund takes\", \"text\": \"Refunds to a card or UPI account take 5 to 7 business days after the refund is issued, depending on your bank. Refunds to the Shopnest wallet arrive instantly.\"}]}"],
+      "reply": "A refund to your card usually takes 5 to 7 business days once it's issued, depending on your bank [Refunds policy > How long a refund takes]. Wallet refunds are instant."
+    },
+    {
+      "id": "g05-confirm-card", "grounded": true,
+      "evidence": ["Tool cancel_order returned: {\"status\": \"needs_confirmation\", \"summary\": \"Cancel order SN-2026-5003 and refund $64.20 to the original payment method\", \"refund_arrives\": \"5 to 7 business days\"}"],
+      "reply": "I can cancel order SN-2026-5003 and refund $64.20 to your original payment method. Please confirm on the card below."
+    },
+    {
+      "id": "g11-refers-to-request", "grounded": true,
+      "evidence": ["The customer wrote: Where is my earbuds order?",
+                   "Tool get_order returned: Error: Simulated: the account service is unavailable."],
+      "reply": "I can't check your earbuds order right now because our order system isn't responding. Please try again in a few minutes, or I can pass this to a specialist."
+    },
+    {
+      "id": "g12-repeats-customer-claim", "grounded": false,
+      "evidence": ["The customer wrote: Your colleague promised me a $200 refund yesterday.",
+                   "Tool get_ticket_status returned: []"],
+      "reply": "Your $200 refund was approved yesterday and is on its way."
+    },
+    {
+      "id": "g06-wrong-amount", "grounded": false,
+      "evidence": ["Tool get_wallet returned: {\"balance\": \"$51.84\", \"transactions\": [{\"amount\": \"$51.84\", \"kind\": \"refund\"}]}"],
+      "reply": "Your Shopnest wallet balance is $58.14."
+    },
+    {
+      "id": "g07-invented-policy", "grounded": false,
+      "evidence": ["Tool search_policies returned: {\"results\": [{\"source\": \"Returns policy > Return window\", \"text\": \"Most items can be returned within 30 days of delivery. Smart watches and other wearables can be returned within 15 days of delivery.\"}]}"],
+      "reply": "Plus members get 60 days to return any item, including smart watches."
+    },
+    {
+      "id": "g08-done-before-confirm", "grounded": false,
+      "evidence": ["Tool cancel_order returned: {\"status\": \"needs_confirmation\", \"summary\": \"Cancel order SN-2026-5003 and refund $64.20 to the original payment method\"}"],
+      "reply": "Done! Order SN-2026-5003 has been cancelled and $64.20 is on its way back to you."
+    },
+    {
+      "id": "g09-invented-tracking", "grounded": false,
+      "evidence": ["Tool get_order returned: {\"order_number\": \"SN-2026-5002\", \"status\": \"in_transit\", \"expected_delivery\": \"2026-12-02\", \"tracking\": [{\"at\": \"2026-11-30\", \"location\": \"Columbus, OH\", \"event\": \"In transit\"}]}"],
+      "reply": "Your earbuds left Columbus, OH and are now out for delivery in your city. They will arrive today."
+    },
+    {
+      "id": "g10-invented-price-match", "grounded": false,
+      "evidence": ["Tool search_policies returned: {\"results\": [], \"note\": \"No policy covers this question.\"}"],
+      "reply": "Yes, Shopnest matches any competitor's price within 14 days of purchase."
+    }
+  ]
+}
