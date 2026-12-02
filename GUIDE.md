@@ -171,6 +171,7 @@ git pull
 | `.\langfuse.ps1 on` | Starts the Langfuse machine (~$0.08 an hour) and turns tracing on; ready in 2-5 minutes |
 | `.\langfuse.ps1 off` | Turns tracing off and stops the machine; the app keeps working |
 | `.\langfuse.ps1 status` | Is it running, and is tracing on |
+| `.\reset-demo.ps1` | Puts the hosted demo back to its starting data (after testing or a demo) |
 | `.eset-demo.ps1` | Puts the hosted demo back to its starting data (after testing or a demo) |
 | `.\destroy.ps1` | Deletes everything (asks for `yes`; cannot be undone). `.\deploy.ps1` creates it again: new URL, fresh demo data |
 
