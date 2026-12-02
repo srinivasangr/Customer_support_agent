@@ -21,6 +21,11 @@ def chat_model(model: str | None = None) -> BaseChatModel:
 
         return ChatOpenAI(model=name, api_key=settings.llm_api_key, base_url=settings.llm_base_url,
                           temperature=0, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES, stream_usage=True)
+    if settings.llm_provider == "bedrock":
+        from langchain_aws import ChatBedrockConverse
+
+        # Amazon Bedrock: no API key; the AWS role (or local AWS profile) is used.
+        return ChatBedrockConverse(model=name, region_name=settings.aws_region, temperature=0, max_tokens=2048)
     raise ValueError(f"Unknown LLM_PROVIDER: {settings.llm_provider}")
 
 

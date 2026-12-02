@@ -9,7 +9,7 @@ returns after the customer confirms, and hands cases to a human on the support D
 | `frontend/` | Next.js app: sign-in, chat with live steps, voice mode, observability drawer, support Desk |
 | `backend/` | FastAPI + LangGraph agent, store data and rules, policy search, tracing, evaluations |
 | `infra/` | Docker Compose for local PostgreSQL + pgvector and self-hosted Langfuse |
-| `Terraform/` | AWS deployment (CloudFront, S3, ECS Fargate, RDS + pgvector, Langfuse on EC2) |
+| `Terraform/` | AWS deployment, serverless: CloudFront + S3, Lambda, Aurora Serverless v2 + pgvector, Langfuse on EC2 on demand |
 | `docs/` | [Architecture](docs/architecture.md), [data model](docs/data-model.md) |
 
 Step-by-step setup, secrets, AWS hosting, pause and destroy: **[GUIDE.md](GUIDE.md)**.
@@ -92,6 +92,7 @@ off-topic rule was too soft (the agent once answered a trivia question).
 
 ## Deploy to AWS
 
-See [GUIDE.md](GUIDE.md) section 3 (and `Terraform/README.md` for the design): `.\Terraform\deploy.ps1` creates
-everything (after showing the plan) and uploads both apps; `.\Terraform\destroy.ps1 -Pause / -Resume` or
-`.\Terraform\destroy.ps1` to pause or remove it. About $130 a month with Langfuse, $65 without; `terraform destroy` removes it all.
+See [GUIDE.md](GUIDE.md) section 3 (design and costs in `Terraform/README.md`): `.\Terraform\deploy.ps1`
+creates everything (after showing the plan) and uploads both apps. It is serverless, so it costs about $10-12 a
+month while idle. `.\Terraform\langfuse.ps1 on` / `off` runs Langfuse only when needed, and
+`.\Terraform\destroy.ps1` removes everything.

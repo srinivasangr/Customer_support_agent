@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm_reasoning_effort: str = "low"
     llm_api_key: str = ""
     llm_base_url: str | None = None
+    aws_region: str = "us-east-1"              # for LLM_PROVIDER=bedrock
     judge_model: str | None = None
     fallback_model: str | None = "gemini-3.7-flash"
     grounding_check: bool = True
@@ -57,6 +58,10 @@ class Settings(BaseSettings):
     langfuse_project_id: str = ""
     # Separates traces by where they came from: "local", "aws", and "evals" for evaluation runs.
     langfuse_environment: str = "local"
+    # On AWS, Langfuse runs only when needed. This SSM parameter says "on" or "off"; empty = always on.
+    langfuse_switch_parameter: str = ""
+    # Send traces at the end of every turn (Lambda pauses the process right after a response).
+    flush_traces_each_turn: bool = False
 
     # Per customer. Desk admins can change one customer's token limit, reset usage, or pause chat.
     messages_per_minute: int = 20
@@ -68,6 +73,12 @@ class Settings(BaseSettings):
 
     # List the seeded demo logins on the sign-in pages (synthetic data). Turn off for anything real.
     show_demo_accounts: bool = True
+
+    # Hosting. Create the tables and demo data when the database is empty (first start on AWS).
+    seed_if_empty: bool = False
+    # When set, only requests carrying this value in X-Origin-Verify are served (CloudFront adds it), so the
+    # backend can't be called around the CDN.
+    origin_secret: str = ""
 
     frontend_origin: str = "http://localhost:3000"
     cookie_secure: bool = False

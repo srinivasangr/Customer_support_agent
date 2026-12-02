@@ -6,18 +6,23 @@
       "Effect": "Allow",
       "Action": [
         "ec2:*",
-        "elasticloadbalancing:*",
-        "ecs:*",
-        "ecr:*",
         "rds:*",
+        "lambda:*",
+        "ecr:*",
         "s3:*",
         "cloudfront:*",
-        "secretsmanager:*",
         "logs:*",
         "ssm:GetParameter",
         "ssm:GetParameters",
+        "ssm:PutParameter",
+        "ssm:DeleteParameter",
+        "ssm:DescribeParameters",
+        "ssm:ListTagsForResource",
+        "ssm:AddTagsToResource",
         "ssm:StartSession",
         "ssm:TerminateSession",
+        "bedrock:InvokeModel",
+        "bedrock:ListFoundationModels",
         "sts:GetCallerIdentity"
       ],
       "Resource": "*"
@@ -59,11 +64,7 @@
       "Resource": "*",
       "Condition": {
         "StringEquals": {
-          "iam:AWSServiceName": [
-            "ecs.amazonaws.com",
-            "elasticloadbalancing.amazonaws.com",
-            "rds.amazonaws.com"
-          ]
+          "iam:AWSServiceName": ["rds.amazonaws.com"]
         }
       }
     }

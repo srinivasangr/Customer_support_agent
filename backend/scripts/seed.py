@@ -106,6 +106,29 @@ def load_dataset() -> dict[str, int]:
     return counts
 
 
+def seed_if_empty() -> bool:
+    """First start of a fresh database: create the tables and load the demo data. Several server instances can
+    start at once, so on PostgreSQL a lock makes sure only one of them does it. True if it seeded."""
+    def empty() -> bool:
+        with engine.connect() as conn:
+            return not inspect(conn).has_table("customers")
+
+    if not empty():
+        return False
+    if engine.dialect.name != "postgresql":
+        main()
+        return True
+    with engine.connect() as lock:
+        lock.exec_driver_sql("SELECT pg_advisory_lock(424242)")
+        try:
+            if not empty():
+                return False
+            main()
+            return True
+        finally:
+            lock.exec_driver_sql("SELECT pg_advisory_unlock(424242)")
+
+
 def main() -> None:
     reset_database()
     counts = load_dataset()

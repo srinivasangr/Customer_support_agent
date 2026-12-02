@@ -66,10 +66,8 @@ async def send_message(chat_id: str, body: MessageIn, request: Request,
     if limited:
         status, message, wait_seconds = limited
         raise HTTPException(status, message, headers={"Retry-After": str(wait_seconds)} if wait_seconds else None)
-    busy: set = request.app.state.busy_chats
-    if chat_id in busy:
+    if not chats.claim(chat_id):
         raise HTTPException(409, "A reply is already in progress in this chat.")
-    busy.add(chat_id)
 
     async def stream():
         try:
@@ -78,7 +76,7 @@ async def send_message(chat_id: str, body: MessageIn, request: Request,
             async for event in turn:
                 yield _sse(event)
         finally:
-            busy.discard(chat_id)
+            chats.release(chat_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

@@ -1,5 +1,10 @@
 # The static Next.js export in a private S3 bucket, served by CloudFront. CloudFront also forwards /api/*
-# to the backend, so the browser sees one origin: cookies work without cross-site settings.
+# to the backend Lambda, so the browser sees one origin: cookies work without cross-site settings.
+
+locals {
+  # "https://abc.lambda-url.us-east-1.on.aws/" -> "abc.lambda-url.us-east-1.on.aws"
+  backend_url_host = trimsuffix(trimprefix(aws_lambda_function_url.backend.function_url, "https://"), "/")
+}
 
 resource "aws_s3_bucket" "frontend" {
   bucket_prefix = "${var.project}-frontend-"
@@ -113,13 +118,17 @@ resource "aws_cloudfront_distribution" "app" {
 
   origin {
     origin_id   = "api"
-    domain_name = aws_lb.backend.dns_name
+    domain_name = local.backend_url_host
     custom_origin_config {
       http_port              = 80
       https_port             = 443
-      origin_protocol_policy = "http-only"
+      origin_protocol_policy = "https-only"
       origin_ssl_protocols   = ["TLSv1.2"]
       origin_read_timeout    = 60
+    }
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = random_password.origin_secret.result
     }
   }
 

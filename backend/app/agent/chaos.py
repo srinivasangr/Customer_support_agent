@@ -1,11 +1,14 @@
 """Demo-only failure switches, to show how the agent behaves when something breaks.
 
-Each switch is on or off. Only demo operators can change them. Every failure that fires during a turn is
-logged with how the system recovered, so the chat and the observability drawer can show it.
+Each switch is on or off. Only demo operators can change them. The switches live in the database, so every
+server instance (several on Lambda) sees the same ones. Every failure that fires during a turn is logged with how
+the system recovered, so the chat and the observability drawer can show it.
 """
 
 import time
 from contextvars import ContextVar
+
+from app.db import execute, fetch_all
 
 SLOW_TOOL_SECONDS = 3
 
@@ -25,40 +28,47 @@ RECOVERY = {
     "search_down": "Keyword search answered on its own.",
 }
 
-_switches: dict[str, bool] = {name: False for name in FAILURES}
-_fired: ContextVar[list[dict] | None] = ContextVar("chaos_fired", default=None)
+_turn: ContextVar[tuple[dict[str, bool], list[dict]] | None] = ContextVar("chaos_turn", default=None)
 
 
 class SimulatedFailure(Exception):
     pass
 
 
+def _switches() -> dict[str, bool]:
+    on = {row["name"] for row in fetch_all("SELECT name FROM chaos_switches WHERE enabled = 1")}
+    return {name: name in on for name in FAILURES}
+
+
 def current() -> list[dict]:
-    return [{"name": name, "description": text, "on": _switches[name]} for name, text in FAILURES.items()]
+    switches = _switches()
+    return [{"name": name, "description": text, "on": switches[name]} for name, text in FAILURES.items()]
 
 
 def switch(name: str, on: bool) -> None:
     if name not in FAILURES:
         raise KeyError(name)
-    _switches[name] = on
+    execute("INSERT INTO chaos_switches (name, enabled) VALUES (:n, :e) "
+            "ON CONFLICT (name) DO UPDATE SET enabled = :e", n=name, e=int(on))
 
 
 def reset() -> None:
-    for name in _switches:
-        _switches[name] = False
+    execute("UPDATE chaos_switches SET enabled = 0")
 
 
 def start_turn() -> list[dict]:
-    """A fresh log for this turn. Model and tool calls run in the same context, so they add to it."""
+    """Reads the switches once for this turn and starts a fresh log. Model and tool calls run in the same
+    context, so they see these switches and add to the log."""
     fired: list[dict] = []
-    _fired.set(fired)
+    _turn.set((_switches(), fired))
     return fired
 
 
 def _happens(name: str) -> bool:
-    if not _switches[name]:
+    turn = _turn.get()
+    switches, fired = turn if turn else (_switches(), None)
+    if not switches[name]:
         return False
-    fired = _fired.get()
     if fired is not None and all(f["name"] != name for f in fired):
         fired.append({"name": name, "simulated": True, "what": FAILURES[name], "recovery": RECOVERY[name]})
     return True

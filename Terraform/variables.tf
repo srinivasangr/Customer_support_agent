@@ -10,10 +10,17 @@ variable "project" {
   default     = "shopnest"
 }
 
+variable "llm_provider" {
+  description = "gemini (needs llm_api_key) or bedrock (uses the Lambda's AWS role, no key)."
+  type        = string
+  default     = "gemini"
+}
+
 variable "llm_api_key" {
-  description = "Gemini API key. Stored in Secrets Manager; never in the task definition."
+  description = "Gemini API key. Set it with the TF_VAR_llm_api_key environment variable rather than in a file."
   type        = string
   sensitive   = true
+  default     = ""
 }
 
 variable "llm_model" {
@@ -37,8 +44,26 @@ variable "backend_image_tag" {
   default     = "latest"
 }
 
+variable "lambda_memory_mb" {
+  description = "Memory (and with it CPU) for the backend Lambda."
+  type        = number
+  default     = 1024
+}
+
+variable "lambda_max_concurrency" {
+  description = "Most backend instances at once: caps cost and abuse. Each streamed answer holds one."
+  type        = number
+  default     = 10
+}
+
+variable "db_max_capacity" {
+  description = "Aurora Serverless v2 upper limit in ACUs (1 ACU is about 2 GB of memory). It scales down to 0 when idle."
+  type        = number
+  default     = 2
+}
+
 variable "enable_langfuse" {
-  description = "Run self-hosted Langfuse on one EC2 machine. Adds roughly $65 a month."
+  description = "Create the self-hosted Langfuse machine. It runs only when switched on (langfuse.ps1 on)."
   type        = bool
   default     = true
 }
@@ -53,10 +78,4 @@ variable "langfuse_admin_email" {
   description = "Login for the Langfuse web UI. The password is generated; see the outputs."
   type        = string
   default     = "admin@shopnest.local"
-}
-
-variable "admin_cidrs" {
-  description = "Networks allowed to open the Langfuse UI, for example [\"203.0.113.7/32\"] (your IP)."
-  type        = list(string)
-  default     = []
 }

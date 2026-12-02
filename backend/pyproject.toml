@@ -17,6 +17,7 @@ dependencies = [
     "langchain-google-genai>=2.0",
     "langchain-openai>=0.2",
     "langfuse>=3.0",
+    "langchain-aws>=1.10.0",
 ]
 
 [dependency-groups]

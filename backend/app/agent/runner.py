@@ -1,5 +1,6 @@
 """One turn: the customer's message in, a stream of events out, and everything saved."""
 
+import asyncio
 import json
 import logging
 import uuid
@@ -14,7 +15,7 @@ from app.agent.grounding import check_grounding, evidence_for
 from app.agent.llm import text_of
 from app.agent.prompts import SYSTEM_PROMPT_VERSION
 from app.agent.tools import STEP_LABELS
-from app.agent.tracing import TurnRecorder, langfuse_callbacks, langfuse_trace_id
+from app.agent.tracing import TurnRecorder, flush_langfuse, langfuse_callbacks, langfuse_trace_id
 from app.clock import iso, long_date, now
 from app.settings import settings
 from app.kb.search import keyword_search
@@ -136,6 +137,8 @@ async def run_turn(graph, judge, chat: dict, customer: dict, text: str,
     })
     chats.add_message(chat["id"], turn_no, "assistant", answer, modality, citations, trace_id)
     yield event("turn.completed", turn_no=turn_no, trace_id=trace_id, status=status, **totals)
+    if langfuse and settings.flush_traces_each_turn:
+        await asyncio.to_thread(flush_langfuse)
 
 
 def _backup_model_answered(recorder: TurnRecorder) -> bool:

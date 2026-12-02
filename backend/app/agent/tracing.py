@@ -144,8 +144,30 @@ class TurnRecorder(AsyncCallbackHandler):
 _langfuse_started = False
 
 
+_switch = {"value": True, "checked_at": 0.0}
+SWITCH_CACHE_SECONDS = 60
+
+
+def _switched_on() -> bool:
+    """On AWS, Langfuse runs only when needed: an SSM parameter says whether it is on. Checked once a minute."""
+    if not settings.langfuse_switch_parameter:
+        return True
+    if time.monotonic() - _switch["checked_at"] > SWITCH_CACHE_SECONDS:
+        try:
+            import boto3
+
+            ssm = boto3.client("ssm", region_name=settings.aws_region)
+            value = ssm.get_parameter(Name=settings.langfuse_switch_parameter)["Parameter"]["Value"]
+            _switch["value"] = value.strip().lower() == "on"
+        except Exception as error:
+            log.warning("Could not read the Langfuse switch, treating it as off: %s", error)
+            _switch["value"] = False
+        _switch["checked_at"] = time.monotonic()
+    return _switch["value"]
+
+
 def langfuse_enabled() -> bool:
-    return bool(settings.langfuse_public_key and settings.langfuse_secret_key)
+    return bool(settings.langfuse_public_key and settings.langfuse_secret_key) and _switched_on()
 
 
 def langfuse_callbacks(turn_id: str) -> list:

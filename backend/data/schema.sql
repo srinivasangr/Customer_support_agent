@@ -223,6 +223,7 @@ CREATE TABLE chats (
     customer_id   TEXT NOT NULL REFERENCES customers(id),    -- the owner; nobody else can read it
     title         TEXT NOT NULL DEFAULT 'New chat',
     status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended')),
+    busy_until    TEXT,                                      -- a reply is being written until then (one at a time)
     created_at    TEXT NOT NULL,
     updated_at    TEXT NOT NULL
 );
@@ -351,3 +352,10 @@ CREATE TABLE staff_audit (
     detail      TEXT NOT NULL DEFAULT '',
     created_at  TEXT NOT NULL
 );
+
+-- Demo failure switches (operator only). In the database, so every server instance sees the same switches.
+CREATE TABLE chaos_switches (
+    name     TEXT PRIMARY KEY,
+    enabled  INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1))
+);
+

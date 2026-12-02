@@ -1,10 +1,13 @@
 import json
 import uuid
 
-from app.clock import iso
+from datetime import timedelta
+
+from app.clock import iso, now
 from app.db import execute, fetch_all, fetch_one
 
 TITLE_LENGTH = 60
+BUSY_SECONDS = 180   # a stuck reply frees the chat after this long
 
 
 def create_chat(customer_id: str) -> dict:
@@ -22,6 +25,17 @@ def list_chats(customer_id: str) -> list[dict]:
 
 def get_chat(customer_id: str, chat_id: str) -> dict | None:
     return fetch_one("SELECT * FROM chats WHERE id = :id AND customer_id = :c", id=chat_id, c=customer_id)
+
+
+def claim(chat_id: str) -> bool:
+    """Marks the chat as busy writing a reply. False if a reply is already in progress. Works across server
+    instances because the database decides."""
+    return execute("UPDATE chats SET busy_until = :until WHERE id = :c AND (busy_until IS NULL OR busy_until < :now)",
+                   until=iso(now() + timedelta(seconds=BUSY_SECONDS)), now=iso(), c=chat_id) == 1
+
+
+def release(chat_id: str) -> None:
+    execute("UPDATE chats SET busy_until = NULL WHERE id = :c", c=chat_id)
 
 
 def next_turn_no(chat_id: str) -> int:

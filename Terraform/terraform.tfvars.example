@@ -1,9 +1,10 @@
-# Copy to terraform.tfvars (git-ignored) and fill in.
+# Copy to terraform.tfvars (git-ignored) and adjust. All values are optional.
+# The Gemini key is better set per terminal, not in a file:  $env:TF_VAR_llm_api_key = "your-key"
 
-region      = "us-east-1"
-llm_api_key = "your-gemini-api-key"
+region = "us-east-1"
 
-# Self-hosted Langfuse on one EC2 machine. Set to false to skip it (saves roughly $65 a month).
+# gemini (needs the key above) or bedrock (no key; uses AWS's own models through the Lambda's role).
+llm_provider = "gemini"
+
+# Self-hosted Langfuse on one EC2 machine, started only when needed (langfuse.ps1 on / off).
 enable_langfuse = true
-# Your public IP, so you can open the Langfuse UI. Find it with: curl https://checkip.amazonaws.com
-admin_cidrs = ["203.0.113.7/32"]

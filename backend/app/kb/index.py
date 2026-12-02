@@ -35,9 +35,11 @@ def _embeddings(passages: list[Passage]) -> list[list[float]]:
         fresh = embedder().embed_documents([_document(p) for p in missing])
         vectors.update({_content_hash(p): [round(x, 6) for x in v] for p, v in zip(missing, fresh)})
     current = {_content_hash(p) for p in passages}
-    cache[model_key] = {h: v for h, v in vectors.items() if h in current}
-    CACHE_FILE.write_text(json.dumps(cache), encoding="utf-8")
-    return [cache[model_key][_content_hash(p)] for p in passages]
+    kept = {h: v for h, v in vectors.items() if h in current}
+    if kept != cache.get(model_key):   # written only when it changed: on Lambda the disk is read-only
+        cache[model_key] = kept
+        CACHE_FILE.write_text(json.dumps(cache), encoding="utf-8")
+    return [kept[_content_hash(p)] for p in passages]
 
 
 def build_index() -> int:

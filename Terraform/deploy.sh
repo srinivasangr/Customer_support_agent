@@ -1,29 +1,34 @@
 #!/usr/bin/env bash
-# Deploys everything to AWS: infrastructure, backend image, frontend files.
+# Deploys everything to AWS: infrastructure, backend image (Lambda), frontend files (S3 + CloudFront).
 #   ./deploy.sh               infrastructure + backend + frontend
 #   ./deploy.sh --skip-infra  only push new backend and frontend builds
-# Needs: Terraform, AWS CLI (signed in), Docker, Node.js, jq. terraform apply asks before creating anything,
-# and the resources cost money while they exist (see README.md).
+# Needs: Terraform, AWS CLI (set AWS_PROFILE), Docker, Node.js. `terraform apply` asks before creating anything.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 cd "$here"
-
-if [[ "${1:-}" != "--skip-infra" ]]; then
-  terraform init -input=false
-  terraform apply
-fi
-
 out() { terraform output -raw "$1"; }
-region="$(out region)"
-repo="$(out ecr_repository_url)"
+
+terraform init -input=false
+if [[ "${1:-}" != "--skip-infra" ]]; then
+  # The Lambda function needs its image to exist first, so the image repository is created on its own.
+  terraform apply -input=false -auto-approve -target=aws_ecr_repository.backend
+fi
+region="$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\(.*\)"/\1/p' terraform.tfvars 2>/dev/null | head -1)"
+region="${region:-us-east-1}"
+repo="$(aws ecr describe-repositories --region "$region" --repository-names shopnest-backend --query 'repositories[0].repositoryUri' --output text)"
 
 echo "== Backend image"
 aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "${repo%%/*}"
-docker build --platform linux/amd64 -t "$repo:latest" "$root/backend"
+docker build --platform linux/amd64 --provenance=false -t "$repo:latest" "$root/backend"   # Lambda needs a plain manifest
 docker push "$repo:latest"
-aws ecs update-service --region "$region" --cluster "$(out ecs_cluster)" --service "$(out ecs_service)" \
-  --force-new-deployment --output text --query "service.serviceName"
+
+if [[ "${1:-}" != "--skip-infra" ]]; then
+  terraform apply -input=false
+fi
+aws lambda update-function-code --region "$region" --function-name "$(out backend_function)" --image-uri "$repo:latest" \
+  --query LastUpdateStatus --output text
+aws lambda wait function-updated-v2 --region "$region" --function-name "$(out backend_function)"
 
 echo "== Frontend"
 (cd "$root/frontend" && npm ci && npm run build)
@@ -33,12 +38,13 @@ aws s3 sync "$root/frontend/out" "$bucket" --delete --exclude "*.wasm" --exclude
 aws s3 cp "$root/frontend/out" "$bucket" --recursive --exclude "*" --include "*.wasm" --content-type application/wasm
 aws s3 cp "$root/frontend/out" "$bucket" --recursive --exclude "*" --include "*.mjs" --content-type text/javascript
 aws cloudfront create-invalidation --distribution-id "$(out cloudfront_distribution_id)" --paths "/*" \
-  --output text --query "Invalidation.Id"
+  --query "Invalidation.Id" --output text
 
 echo
-echo "Done. The backend takes 2-3 minutes to start (it seeds the demo data first)."
-echo "App:      $(out app_url)"
-if [[ "$(terraform output -json langfuse_url)" != "null" ]]; then
-  echo "Langfuse: $(out langfuse_url)  (password: terraform output -raw langfuse_admin_password)"
+echo "Done."
+echo "App:      $(out app_url)   (the first request loads the demo data and can take ~30 s)"
+if [[ -n "$(out langfuse_url)" ]]; then
+  echo "Langfuse: $(out langfuse_url)   (password: terraform output -raw langfuse_admin_password)"
+  echo "          It is running now. Stop it when you're done: ./langfuse.sh off"
 fi
 echo "Logs:     aws logs tail $(out backend_logs) --follow --region $region"

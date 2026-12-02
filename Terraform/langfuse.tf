@@ -1,7 +1,7 @@
-# Self-hosted Langfuse on a single EC2 machine with Docker Compose (the same stack as local development).
-# Langfuse's official AWS module (EKS, Aurora, ElastiCache) is the production path; for a demo one machine
-# is enough and costs a fraction. Open the UI from the networks in var.admin_cidrs; the backend sends
-# traces over the private network. Shell access is through SSM Session Manager (no SSH keys, no port 22).
+# Self-hosted Langfuse on one EC2 machine with Docker Compose (the same stack as local development), run only
+# when needed: `langfuse.ps1 on` starts it and tells the backend to send traces; `langfuse.ps1 off` stops it.
+# It is reached through its own CloudFront distribution, so the UI and the trace upload use HTTPS, and the
+# machine itself accepts traffic from CloudFront only. Shell access is through SSM Session Manager.
 
 resource "random_password" "langfuse" {
   for_each = var.enable_langfuse ? toset(["db", "salt", "nextauth", "clickhouse", "minio", "redis", "admin"]) : toset([])
@@ -19,6 +19,17 @@ locals {
   langfuse_secret_key = var.enable_langfuse ? "sk-lf-${random_id.langfuse["secret_key"].hex}" : ""
 }
 
+# "on" or "off". The backend checks it (cached for a minute) before sending traces.
+resource "aws_ssm_parameter" "langfuse_switch" {
+  count = var.enable_langfuse ? 1 : 0
+  name  = "/${var.project}/langfuse"
+  type  = "String"
+  value = "on"
+  lifecycle {
+    ignore_changes = [value] # changed by langfuse.ps1, not by Terraform
+  }
+}
+
 data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
@@ -28,21 +39,11 @@ resource "aws_security_group" "langfuse" {
   name   = "${var.project}-langfuse"
   vpc_id = aws_vpc.main.id
   ingress {
-    description     = "Traces from the backend"
+    description     = "Langfuse, from CloudFront only"
     from_port       = 3000
     to_port         = 3000
     protocol        = "tcp"
-    security_groups = [aws_security_group.backend.id]
-  }
-  dynamic "ingress" {
-    for_each = length(var.admin_cidrs) > 0 ? [1] : []
-    content {
-      description = "Langfuse UI for admins"
-      from_port   = 3000
-      to_port     = 3000
-      protocol    = "tcp"
-      cidr_blocks = var.admin_cidrs
-    }
+    prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
   }
   egress {
     from_port   = 0
@@ -73,10 +74,48 @@ resource "aws_iam_instance_profile" "langfuse" {
   role  = aws_iam_role.langfuse[0].name
 }
 
+# A fixed address, so CloudFront's origin stays the same across stops and starts.
 resource "aws_eip" "langfuse" {
   count  = var.enable_langfuse ? 1 : 0
   domain = "vpc"
   tags   = { Name = "${var.project}-langfuse" }
+}
+
+resource "aws_cloudfront_distribution" "langfuse" {
+  count   = var.enable_langfuse ? 1 : 0
+  enabled = true
+  comment = "${var.project} Langfuse"
+
+  origin {
+    origin_id   = "langfuse"
+    domain_name = aws_eip.langfuse[0].public_dns
+    custom_origin_config {
+      http_port              = 3000
+      https_port             = 443
+      origin_protocol_policy = "http-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+      origin_read_timeout    = 60
+    }
+  }
+
+  default_cache_behavior {
+    target_origin_id         = "langfuse"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
+    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer.id
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
 }
 
 resource "aws_instance" "langfuse" {
@@ -90,14 +129,14 @@ resource "aws_instance" "langfuse" {
     http_tokens = "required"
   }
   root_block_device {
-    volume_size = 50
+    volume_size = 30
     volume_type = "gp3"
     encrypted   = true
   }
   user_data = templatefile("${path.module}/langfuse/user_data.sh.tftpl", {
     compose_file = filebase64("${path.module}/langfuse/docker-compose.yml")
     env_file = base64encode(join("\n", [
-      "NEXTAUTH_URL=http://${aws_eip.langfuse[0].public_ip}:3000",
+      "NEXTAUTH_URL=https://${aws_cloudfront_distribution.langfuse[0].domain_name}",
       "DB_PASSWORD=${random_password.langfuse["db"].result}",
       "LANGFUSE_SALT=${random_password.langfuse["salt"].result}",
       "LANGFUSE_ENCRYPTION_KEY=${random_id.langfuse["encryption"].hex}",
