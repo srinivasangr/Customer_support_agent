@@ -32,6 +32,16 @@ variable "github_repository" {
   default     = "srinivasangr/Customer_support_agent"
 }
 
+variable "github_subject_prefix" {
+  description = <<-EOT
+    How GitHub names this repository in its sign-in token. Newer repositories use permanent IDs
+    (owner@owner-id/name@repo-id), so a renamed or re-created repository can't take over the role. Read it with:
+    gh api repos/OWNER/REPO/actions/oidc/customization/sub
+  EOT
+  type        = string
+  default     = "repo:srinivasangr@27813137/Customer_support_agent@1480379721"
+}
+
 data "aws_caller_identity" "current" {}
 
 # ---------- Terraform state ----------
@@ -74,7 +84,8 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-# Only jobs in this repository that run in the "aws" or "aws-destroy" GitHub environments can use the role.
+# Only jobs in this repository (identified by its permanent IDs) that run in the "aws" or "aws-destroy"
+# GitHub environments can use the role.
 # The name doesn't start with "shopnest-", so the deploy permissions (which manage shopnest-* roles) can't
 # change this role.
 resource "aws_iam_role" "github" {
@@ -89,8 +100,8 @@ resource "aws_iam_role" "github" {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
         StringLike = {
           "token.actions.githubusercontent.com:sub" = [
-            "repo:${var.github_repository}:environment:aws",
-            "repo:${var.github_repository}:environment:aws-destroy",
+            "${var.github_subject_prefix}:environment:aws",
+            "${var.github_subject_prefix}:environment:aws-destroy",
           ]
         }
       }
