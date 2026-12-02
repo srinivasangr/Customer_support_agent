@@ -71,16 +71,17 @@ jobs:
             plan)            terraform plan -input=false ;;
             deploy-code)     ./deploy.sh --skip-infra ;;
             deploy)          DEPLOY_AUTO_APPROVE=1 ./deploy.sh ;;
-            langfuse-on)     ./langfuse.sh on ;;
-            langfuse-off)    ./langfuse.sh off ;;
-            langfuse-status) ./langfuse.sh status ;;
-            reset-demo)      ./reset-demo.sh ;;
+            langfuse-on)     ./langfuse.sh on | tee -a result.txt ;;
+            langfuse-off)    ./langfuse.sh off | tee -a result.txt ;;
+            langfuse-status) ./langfuse.sh status | tee -a result.txt ;;
+            reset-demo)      ./reset-demo.sh | tail -1 | tee -a result.txt ;;
           esac
       - name: Addresses
         if: always()
         run: |
           {
-            echo "### Shopnest on AWS"
+            echo "### Shopnest on AWS: $OPERATION"
+            if [ -s result.txt ]; then echo '```'; cat result.txt; echo '```'; fi
             echo "- App: $(terraform output -raw app_url 2>/dev/null || echo 'not deployed')"
             echo "- Langfuse: $(terraform output -raw langfuse_url 2>/dev/null || echo '-')"
           } >> "$GITHUB_STEP_SUMMARY"
