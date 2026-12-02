@@ -163,55 +163,88 @@ git pull
 
 ---
 
-## 4. Costs, Langfuse on/off, destroy
+## 4. Operate: stop, start, pause, destroy, restart
 
-| Command | What happens |
-|---|---|
-| (nothing) | Idle costs about $10-12 a month: the backend costs nothing without requests, the database pauses after 10 idle minutes |
-| `.\langfuse.ps1 on` | Starts the Langfuse machine (~$0.08 an hour) and turns tracing on; ready in 2-5 minutes |
-| `.\langfuse.ps1 off` | Turns tracing off and stops the machine; the app keeps working |
-| `.\langfuse.ps1 status` | Is it running, and is tracing on |
-| `.\reset-demo.ps1` | Puts the hosted demo back to its starting data (after testing or a demo) |
-| `.eset-demo.ps1` | Puts the hosted demo back to its starting data (after testing or a demo) |
-| `.\destroy.ps1` | Deletes everything (asks for `yes`; cannot be undone). `.\deploy.ps1` creates it again: new URL, fresh demo data |
+All commands run in the `Terraform` folder, after `$env:AWS_PROFILE = "customer-support"`.
 
-Plus Gemini usage (about $0.003 per answer), which the app caps at $5 a day. After destroying, check the AWS
-Billing console the next day.
+| You want to | Do | Same URL afterwards? | Data kept? |
+|---|---|---|---|
+| Save money while nobody uses it | Nothing. The backend costs nothing without requests and the database pauses itself after 10 idle minutes (about $10-12 a month idle in total) | Yes | Yes |
+| Stop Langfuse (the only part billed by the hour, ~$0.08) | `.\langfuse.ps1 off` | Yes | Yes |
+| Start Langfuse again | `.\langfuse.ps1 on` (ready in 2-5 minutes) | Yes | Yes |
+| Ship code changes | `.\deploy.ps1 -SkipInfra` | Yes | Yes |
+| Change a setting (model, limits, sizes) | Edit `terraform.tfvars`, then `.\deploy.ps1` | Yes | Yes |
+| Put the demo back to its starting data | `.\reset-demo.ps1` | Yes | Reset to the demo data |
+| Stop everything and pay nothing | `.\destroy.ps1` (asks for `yes`; cannot be undone) | **No** | **No** |
+| Bring it back after destroying | `.\deploy.ps1` (15-20 minutes) | **New URL** | Fresh demo data |
 
----
-
-## 5. CI/CD and environments
-
-**CI (included):** `.github/workflows/ci.yml` runs on every push and pull request, with no secrets: backend tests,
-frontend type-check and build, and Terraform format and validation. A red check means don't deploy.
-
-**CD (deploying from GitHub):** not set up, on purpose. For a demo, deploying from your machine with
-`deploy.ps1` is simpler and keeps AWS credentials off GitHub. When you want it: create an IAM role that trusts
-GitHub's OIDC provider for this repository only, and add a workflow that assumes it and runs the same steps as
-`deploy.sh`. No long-lived AWS keys are stored in GitHub that way.
-
-**Environments:**
-
-| Environment | Where | Purpose |
-|---|---|---|
-| dev | your machine (`setup.ps1`) | building and trying changes |
-| test | CI and `uv run python -m evals.run all` | unit tests on every push; evals before a release |
-| demo / prod | AWS (`deploy.ps1`) | the shared link |
-
-A separate staging copy on AWS is possible (set `project = "shopnest-staging"` with its own tfvars and state),
-but it doubles the cost; for this project it isn't needed.
+There is no separate "pause" for the backend or the database because they already cost nothing while idle.
+Gemini usage is extra (about $0.003 per answer) and capped by the app at $5 a day. After destroying, check the
+AWS Billing console the next day.
 
 ---
 
-## 6. Troubleshooting
+## 5. The URL, and sharing the demo
+
+**Does the URL change?** Not while the deployment exists. `deploy.ps1`, `-SkipInfra`, Langfuse on/off and
+`reset-demo.ps1` all keep the same address. Only `destroy.ps1` followed by `deploy.ps1` gives a new one, because
+CloudFront assigns the name when the distribution is created. So for anything you've shared, don't destroy;
+leave it idle instead.
+
+**Find the current addresses** (any time, from the `Terraform` folder):
+
+```powershell
+terraform output app_url           # the app; /desk is the support Desk
+terraform output langfuse_url      # Langfuse
+terraform output -raw langfuse_admin_password
+```
+
+**A fixed name of your own** (for example `support.yourdomain.com`) survives destroy and redeploy. It needs a
+domain (~$12 a year), a Route 53 hosted zone ($0.50 a month), a free ACM certificate, and an `aliases` entry on
+the CloudFront distribution. Not set up here; ask if you want it.
+
+**What to share with a reviewer:** the app URL, the Desk URL (`<app>/desk`), and the demo logins (the sign-in
+pages list them). Langfuse is for you: keep its password private, and turn it on before a review if you want to
+show traces.
+
+---
+
+## 6. GitHub: CI, pushes and automatic deploys
+
+**What happens on a push today:** GitHub runs the CI checks (`.github/workflows/ci.yml`: backend tests,
+frontend build, Terraform checks). The live site does **not** change; you deploy with `.\deploy.ps1 -SkipInfra`
+when you're ready. Deploying the code is an update in place: same URL, same data, the backend switches to the
+new version on the next request.
+
+**Do you need more?** Not for this project. Optional, if you want deploy and Langfuse buttons on GitHub
+(Actions tab → "Run workflow"), or a deploy on every merge to `main`:
+
+1. **Terraform state in S3.** The record of what was created lives in `Terraform/terraform.tfstate` on your
+   machine; GitHub can't see it. It moves to an encrypted S3 bucket so both use one copy.
+2. **AWS sign-in for GitHub without stored keys.** An IAM role that only this repository can use, through
+   GitHub's OpenID Connect sign-in.
+3. **The Gemini key as a GitHub secret.** Repository → Settings → Secrets and variables → Actions → New secret
+   `LLM_API_KEY`. Encrypted; workflows can use it, nobody can read it back. Or from your terminal:
+   `gh secret set LLM_API_KEY` (it asks for the value).
+4. Workflows: deploy (on merge to `main` or by button), Langfuse on/off (button), destroy (button, with a
+   required approval).
+
+**Environments:** dev is your machine, test is CI plus the evals, and the AWS deployment is the shared demo.
+A separate staging copy on AWS would double the cost and isn't needed here.
+
+---
+
+## 7. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | `not authorized to perform: ec2:Describe...` during plan | Section 3.1 |
 | Backend on Windows exits with "PostgreSQL on Windows needs the selector event loop" | Start it with `--loop asyncio:SelectorEventLoop` |
 | Old code still answers on port 8000 after a restart | A leftover worker holds the port: close all terminals running uvicorn, or end the extra `python.exe` in Task Manager |
-| The hosted app is slow on the first request | Normal after a quiet period: the Lambda starts and the database resumes (up to ~20 s) |
-| `AccessDeniedException ... account is currently being verified` | New AWS account; Bedrock unlocks after verification. Keep `llm_provider = "gemini"` until then |
+| The hosted app is slow on the first request | Normal after a quiet period: the Lambda starts and the database resumes (10-20 s) |
+| `AccessDeniedException ... account is currently being verified` | New AWS account; Bedrock (the backup model) works after AWS finishes verification. The main model is Gemini, so the app works meanwhile |
+| `deploy.ps1` fails at "Log in to ECR" with 400 Bad Request | Already handled in the script (Windows PowerShell re-encodes piped text); pull the latest version |
+| `npm` EPERM error during deploy | Already handled: the frontend is built in a temporary copy. A running `npm run dev` no longer gets in the way |
 | Voice says "Voice could not start" | Use Chrome or Edge, allow the microphone; the first start downloads the speech models |
 | The app shows "today's allowance" reached | A Desk admin can reset usage (Desk → Customers & limits), or raise `DAILY_TOKENS_PER_CUSTOMER` |
 | Langfuse cost shows $0 | Restart the backend; it sends the model prices to Langfuse at startup |

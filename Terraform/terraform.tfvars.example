@@ -3,8 +3,14 @@
 
 region = "us-east-1"
 
-# gemini (needs the key above) or bedrock (no key; uses AWS's own models through the Lambda's role).
+# Main model: gemini (needs the key above) or bedrock (no key; AWS's own models through the Lambda's role).
 llm_provider = "gemini"
+llm_model    = "gemini-3.8-flash"
+
+# Backup model on another provider, so a Gemini outage doesn't take out both. gpt-oss-120b on Bedrock is about
+# 5x cheaper than Gemini but scored 20/29 on the evals as the main model (Gemini: 29/29), so it is the backup.
+fallback_provider = "bedrock"
+fallback_model    = "openai.gpt-oss-120b-1:0"
 
 # Self-hosted Langfuse on one EC2 machine, started only when needed (langfuse.ps1 on / off).
 enable_langfuse = true

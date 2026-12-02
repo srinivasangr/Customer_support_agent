@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"              # for LLM_PROVIDER=bedrock
     judge_model: str | None = None
     fallback_model: str | None = "gemini-3.7-flash"
+    # Provider of the backup model. Empty = same as LLM_PROVIDER. On AWS the backup runs on Bedrock
+    # (gpt-oss-120b), so a Gemini outage doesn't take out both models.
+    fallback_provider: str = ""
     grounding_check: bool = True
 
     # Policy search. "fake" needs no API key and is used by the tests.
@@ -45,6 +48,9 @@ class Settings(BaseSettings):
         "gemini-3.8-flash": (0.75, 3.75),       # Google: rises to (1.50, 7.50) on 2027-01-01
         "gemini-3.7-flash": (0.75, 3.75),       # not on Google's price page; assumed equal to 3.8 Flash
         "gemini-3.5-flash-lite": (0.30, 2.50),
+        # Amazon Bedrock, us-east-1 on-demand (December 2026).
+        "openai.gpt-oss-120b-1:0": (0.15, 0.60),
+        "openai.gpt-oss-20b-1:0": (0.07, 0.30),
     }
     # For a model that is not in MODEL_PRICES.
     price_input_per_million: float = 0.75

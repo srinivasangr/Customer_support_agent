@@ -4,8 +4,8 @@
 Browser ──HTTPS──► CloudFront ──┬── /*      ► S3 (static Next.js export, private)
                                 └── /api/*  ► Lambda function URL (FastAPI + LangGraph, streamed answers)
                                                  │            │                    │
-                       Aurora Serverless v2 ◄────┘            │ Gemini API         │ traces, only when on
-                       PostgreSQL 17 + pgvector               │ (or Bedrock)       ▼
+                       Aurora Serverless v2 ◄────┘            │ Gemini (main),     │ traces, only when on
+                       PostgreSQL 17 + pgvector               │ Bedrock (backup)   ▼
                        (pauses when idle, TLS only)           ▼            CloudFront ► Langfuse on EC2
 ```
 
@@ -21,6 +21,8 @@ Browser ──HTTPS──► CloudFront ──┬── /*      ► S3 (static N
 
 - **Pay for use.** Lambda and Aurora Serverless cost nothing while nobody is chatting. The price is a slower
   first request after a quiet period: about 5 s to start the Lambda, about 15 s more if the database was paused.
+- **Backup model on another provider.** The agent runs on Gemini; if Gemini fails, `gpt-oss-120b` on Bedrock
+  answers (no key: the Lambda's role). It scored lower as the main model (20/29 vs 29/29), so it is only the backup.
 - **No NAT gateway.** The Lambda is not in the VPC, so it reaches Gemini, Bedrock and SSM directly. The cost of
   that choice: the database must accept connections from outside the VPC. It requires TLS and a 32-character
   random password; to make it fully private, put the Lambda in the VPC and add a NAT gateway (~$32/month).

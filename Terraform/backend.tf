@@ -74,6 +74,7 @@ locals {
       LLM_PROVIDER             = var.llm_provider
       LLM_MODEL                = var.llm_model
       FALLBACK_MODEL           = var.fallback_model
+      FALLBACK_PROVIDER        = var.fallback_provider
       JUDGE_MODEL              = var.judge_model
       LLM_API_KEY              = var.llm_api_key
       LLM_REASONING_EFFORT     = var.llm_provider == "gemini" ? "low" : ""

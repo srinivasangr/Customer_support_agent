@@ -346,6 +346,7 @@ def _markdown(report: dict) -> str:
 
 
 async def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # replies can hold characters a Windows console lacks
     parser = argparse.ArgumentParser(description="Run the Shopnest evaluations.")
     parser.add_argument("suite", choices=["retrieval", "judge", "agent", "all"])
     parser.add_argument("--case", action="append", default=[], help="Run only this agent case (repeatable).")

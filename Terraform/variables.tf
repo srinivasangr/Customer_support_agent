@@ -29,8 +29,15 @@ variable "llm_model" {
 }
 
 variable "fallback_model" {
-  type    = string
-  default = "gemini-3.7-flash"
+  description = "Backup model, used when the main one fails. On another provider, so one outage doesn't take out both."
+  type        = string
+  default     = "openai.gpt-oss-120b-1:0"
+}
+
+variable "fallback_provider" {
+  description = "Provider of the backup model: bedrock (no key; the Lambda's role) or gemini."
+  type        = string
+  default     = "bedrock"
 }
 
 variable "judge_model" {
