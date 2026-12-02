@@ -165,7 +165,8 @@ git pull
 
 ## 4. Operate: stop, start, pause, destroy, restart
 
-All commands run in the `Terraform` folder, after `$env:AWS_PROFILE = "customer-support"`.
+All commands run in the `Terraform` folder, after `$env:AWS_PROFILE = "customer-support"`. Each one can also be
+run from the GitHub website, with nothing installed (section 6).
 
 | You want to | Do | Same URL afterwards? | Data kept? |
 |---|---|---|---|
@@ -209,25 +210,53 @@ show traces.
 
 ---
 
-## 6. GitHub: CI, pushes and automatic deploys
+## 6. GitHub: CI, and running AWS operations from GitHub
 
-**What happens on a push today:** GitHub runs the CI checks (`.github/workflows/ci.yml`: backend tests,
-frontend build, Terraform checks). The live site does **not** change; you deploy with `.\deploy.ps1 -SkipInfra`
-when you're ready. Deploying the code is an update in place: same URL, same data, the backend switches to the
-new version on the next request.
+**On every push** GitHub runs the CI checks (`.github/workflows/ci.yml`: backend tests, frontend build, Terraform
+checks). The live site does **not** change on a push or merge; you ship code with the "deploy-code" operation
+below (or `.\deploy.ps1 -SkipInfra`). Shipping code is an update in place: same URL, same data.
 
-**Do you need more?** Not for this project. Optional, if you want deploy and Langfuse buttons on GitHub
-(Actions tab → "Run workflow"), or a deploy on every merge to `main`:
+**AWS operations from the GitHub website** (`.github/workflows/aws.yml`): repository → **Actions** → **AWS** →
+**Run workflow** → pick one:
 
-1. **Terraform state in S3.** The record of what was created lives in `Terraform/terraform.tfstate` on your
-   machine; GitHub can't see it. It moves to an encrypted S3 bucket so both use one copy.
-2. **AWS sign-in for GitHub without stored keys.** An IAM role that only this repository can use, through
-   GitHub's OpenID Connect sign-in.
-3. **The Gemini key as a GitHub secret.** Repository → Settings → Secrets and variables → Actions → New secret
-   `LLM_API_KEY`. Encrypted; workflows can use it, nobody can read it back. Or from your terminal:
-   `gh secret set LLM_API_KEY` (it asks for the value).
-4. Workflows: deploy (on merge to `main` or by button), Langfuse on/off (button), destroy (button, with a
-   required approval).
+| Operation | Same as |
+|---|---|
+| `plan` | `terraform plan`: shows what would change, changes nothing |
+| `deploy-code` | `.\deploy.ps1 -SkipInfra` |
+| `deploy` | `.\deploy.ps1` (infrastructure and code) |
+| `langfuse-on` / `langfuse-off` / `langfuse-status` | `.\langfuse.ps1 on` / `off` / `status` |
+| `reset-demo` | `.\reset-demo.ps1` |
+| `destroy` | `.\destroy.ps1`. Waits until you approve it (the run shows "Review deployments") |
+
+The run's summary page shows the app and Langfuse addresses.
+
+**Who can run it:** only people with write access to the repository (just you). The repository being public
+lets others read and copy the code, not change it, run workflows or reach your AWS account. Pull requests from
+other people's copies run CI without any secrets.
+
+**How it works, and what was set up once** (`Terraform/github/main.tf`, already applied):
+
+- **Shared Terraform state.** The record of what's deployed is in a private, encrypted, versioned S3 bucket
+  (`shopnest-tfstate-<account id>`), so your machine and GitHub use one copy, with a lock so they can't both
+  change it at once. Locally, `Terraform/backend.hcl` (git-ignored) names the bucket.
+- **AWS sign-in without stored keys.** GitHub's OpenID Connect sign-in and the IAM role
+  `github-actions-shopnest`, which only this repository's jobs in the `aws` and `aws-destroy` environments can
+  use. Its permissions are `Terraform/deployer-policy.json`.
+- **GitHub settings:** repository variables `TF_STATE_BUCKET` and `AWS_ROLE_ARN`; environments `aws` and
+  `aws-destroy` (the second requires your approval).
+- **One secret you add yourself:** the Gemini key. In a terminal in the repository folder:
+
+  ```powershell
+  gh secret set LLM_API_KEY          # paste the key when asked; it is stored encrypted
+  ```
+
+  Or on the website: Settings → Secrets and variables → Actions → New repository secret → `LLM_API_KEY`.
+  Workflows can use it; nobody can read it back. `plan` and `deploy` refuse to run without it.
+
+**Setting this up on another AWS account or repository:** `cd Terraform/github`, set `github_repository`,
+`terraform init` and `terraform apply`; write `bucket = "<state_bucket output>"` to `Terraform/backend.hcl`; run
+`terraform init -migrate-state -backend-config=backend.hcl` in `Terraform/`; create the two GitHub environments
+and variables as above.
 
 **Environments:** dev is your machine, test is CI plus the evals, and the AWS deployment is the shared demo.
 A separate staging copy on AWS would double the cost and isn't needed here.

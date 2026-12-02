@@ -1,0 +1,106 @@
+# Operate the AWS deployment from GitHub: Actions → "AWS" → Run workflow → pick an operation.
+# Signs in to AWS with GitHub's OpenID Connect (no AWS keys stored here). Setup: GUIDE.md section 6.
+# Only people with write access to the repository can run it. "destroy" also waits for an approval.
+name: AWS
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to do
+        type: choice
+        default: plan
+        options:
+          - plan            # show what Terraform would change; changes nothing
+          - deploy-code     # ship the current main branch: new backend image + frontend (same URL, data kept)
+          - deploy          # infrastructure changes + code
+          - langfuse-on
+          - langfuse-off
+          - langfuse-status
+          - reset-demo      # put the demo data back to its starting state
+          - destroy         # delete everything (needs approval)
+
+permissions:
+  id-token: write   # to sign in to AWS
+  contents: read
+
+concurrency:
+  group: aws        # one operation at a time
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  OPERATION: ${{ inputs.operation }}
+  TF_CLI_ARGS_init: -backend-config=bucket=${{ vars.TF_STATE_BUCKET }}
+  TF_VAR_llm_api_key: ${{ secrets.LLM_API_KEY }}
+
+jobs:
+  operate:
+    if: inputs.operation != 'destroy'
+    runs-on: ubuntu-latest
+    environment: aws
+    defaults:
+      run:
+        working-directory: Terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false   # the scripts read `terraform output -raw`
+      - uses: astral-sh/setup-uv@v6
+        if: inputs.operation == 'reset-demo'
+      - uses: actions/setup-node@v4
+        if: startsWith(inputs.operation, 'deploy')
+        with:
+          node-version: 22
+      - name: Check the Gemini key secret
+        if: inputs.operation == 'plan' || inputs.operation == 'deploy'
+        run: |
+          if [ -z "$TF_VAR_llm_api_key" ]; then
+            echo "::error::Add the LLM_API_KEY repository secret first (GUIDE.md section 6); without it the deploy would remove the key from the app."
+            exit 1
+          fi
+      - run: terraform init -input=false
+      - name: Run ${{ inputs.operation }}
+        run: |
+          case "$OPERATION" in
+            plan)            terraform plan -input=false ;;
+            deploy-code)     ./deploy.sh --skip-infra ;;
+            deploy)          DEPLOY_AUTO_APPROVE=1 ./deploy.sh ;;
+            langfuse-on)     ./langfuse.sh on ;;
+            langfuse-off)    ./langfuse.sh off ;;
+            langfuse-status) ./langfuse.sh status ;;
+            reset-demo)      ./reset-demo.sh ;;
+          esac
+      - name: Addresses
+        if: always()
+        run: |
+          {
+            echo "### Shopnest on AWS"
+            echo "- App: $(terraform output -raw app_url 2>/dev/null || echo 'not deployed')"
+            echo "- Langfuse: $(terraform output -raw langfuse_url 2>/dev/null || echo '-')"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    if: inputs.operation == 'destroy'
+    runs-on: ubuntu-latest
+    environment: aws-destroy   # requires an approval before it starts
+    defaults:
+      run:
+        working-directory: Terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: terraform init -input=false
+      - run: terraform destroy -input=false -auto-approve
+      - run: echo "Everything is deleted. Run the workflow with 'deploy' to create it again (new URL)." >> "$GITHUB_STEP_SUMMARY"

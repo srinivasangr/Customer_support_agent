@@ -16,6 +16,7 @@ Browser ──HTTPS──► CloudFront ──┬── /*      ► S3 (static N
 | `frontend.tf` | S3 bucket and CloudFront: pages, `/api/*` to the Lambda, and the cross-origin isolation headers voice needs |
 | `langfuse.tf` | Optional self-hosted Langfuse on one EC2 machine behind its own HTTPS CloudFront, with an on/off switch |
 | `network.tf` | A small VPC for the database and Langfuse (no NAT gateway) |
+| `github/` | One-time setup: S3 bucket for the shared Terraform state, and the role GitHub Actions uses (no stored keys) |
 
 ## Why this shape
 

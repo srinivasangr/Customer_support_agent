@@ -22,7 +22,9 @@ function Get-Output($name) { (terraform output -raw $name).Trim() }
 
 Push-Location $here
 try {
-    Invoke-Step "Terraform init" { terraform init -input=false }
+    # backend.hcl names the S3 bucket that holds the shared state (written by the one-time setup in github/).
+    $backendConfig = if (Test-Path backend.hcl) { "-backend-config=backend.hcl" } else { $null }
+    Invoke-Step "Terraform init" { terraform init -input=false $backendConfig }
     if (-not $SkipInfra) {
         # The Lambda function needs its image to exist first, so the image repository is created on its own.
         Invoke-Step "Create the image repository" { terraform apply -input=false -auto-approve -target="aws_ecr_repository.backend" }

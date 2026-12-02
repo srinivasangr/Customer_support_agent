@@ -120,10 +120,11 @@ From the `Terraform` folder, with `$env:AWS_PROFILE` set to the deploy user's pr
 | `.\reset-demo.ps1` | Puts the hosted demo back to its starting data |
 | `.\destroy.ps1` | Deletes everything; `.\deploy.ps1` recreates it with a **new** URL |
 
+The same operations run from the GitHub website: **Actions → AWS → Run workflow** (destroy waits for approval).
 Idle cost is about $10-12 a month: the backend and database cost nothing without traffic. Full steps,
-domain names and GitHub automation: [GUIDE.md](GUIDE.md) sections 3-6.
+domain names and GitHub setup: [GUIDE.md](GUIDE.md) sections 3-6.
 
 ## CI
 
 Every push runs `.github/workflows/ci.yml`: backend tests, frontend type-check and build, Terraform checks.
-Deploying stays a deliberate step (`deploy.ps1`); see [GUIDE.md](GUIDE.md) section 6.
+Pushes don't change the live site; deploying is a deliberate step (`deploy.ps1`, or the AWS workflow).

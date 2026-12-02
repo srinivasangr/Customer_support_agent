@@ -2,14 +2,16 @@
 # Deploys everything to AWS: infrastructure, backend image (Lambda), frontend files (S3 + CloudFront).
 #   ./deploy.sh               infrastructure + backend + frontend
 #   ./deploy.sh --skip-infra  only push new backend and frontend builds
-# Needs: Terraform, AWS CLI (set AWS_PROFILE), Docker, Node.js. `terraform apply` asks before creating anything.
+# Needs: Terraform, AWS CLI (set AWS_PROFILE), Docker, Node.js. `terraform apply` asks before creating anything,
+# unless DEPLOY_AUTO_APPROVE=1 (used by the GitHub workflow).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
 cd "$here"
 out() { terraform output -raw "$1"; }
 
-terraform init -input=false
+# backend.hcl names the S3 bucket with the shared state; on GitHub, TF_CLI_ARGS_init passes it instead.
+if [[ -f backend.hcl ]]; then terraform init -input=false -backend-config=backend.hcl; else terraform init -input=false; fi
 if [[ "${1:-}" != "--skip-infra" ]]; then
   # The Lambda function needs its image to exist first, so the image repository is created on its own.
   terraform apply -input=false -auto-approve -target=aws_ecr_repository.backend
@@ -24,7 +26,7 @@ docker build --platform linux/amd64 --provenance=false -t "$repo:latest" "$root/
 docker push "$repo:latest"
 
 if [[ "${1:-}" != "--skip-infra" ]]; then
-  terraform apply -input=false
+  terraform apply -input=false ${DEPLOY_AUTO_APPROVE:+-auto-approve}
 fi
 aws lambda update-function-code --region "$region" --function-name "$(out backend_function)" --image-uri "$repo:latest" \
   --query LastUpdateStatus --output text
