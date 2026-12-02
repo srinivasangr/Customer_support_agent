@@ -1,9 +1,10 @@
 # Deploys everything to AWS: infrastructure, backend image (Lambda), frontend files (S3 + CloudFront).
 #   .\deploy.ps1              infrastructure + backend + frontend
 #   .\deploy.ps1 -SkipInfra   only push new backend and frontend builds
+#   -AutoApprove              apply the infrastructure plan without asking (for automation)
 # Needs: Terraform, AWS CLI (set $env:AWS_PROFILE), Docker Desktop running, Node.js.
 # `terraform apply` shows the plan and asks before creating anything.
-param([switch]$SkipInfra)
+param([switch]$SkipInfra, [switch]$AutoApprove)
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
 $root = Split-Path -Parent $here
@@ -34,14 +35,16 @@ try {
     $repo = (aws ecr describe-repositories --region $region --repository-names shopnest-backend --query "repositories[0].repositoryUri" --output text).Trim()
 
     Invoke-Step "Log in to ECR" {
-        aws ecr get-login-password --region $region | docker login --username AWS --password-stdin $repo.Split("/")[0]
+        # Through cmd: Windows PowerShell 5.1 re-encodes piped text, which the registry rejects (400 Bad Request).
+        cmd /c "aws ecr get-login-password --region $region | docker login --username AWS --password-stdin $($repo.Split('/')[0])"
     }
     # --provenance=false: Lambda accepts only plain image manifests.
     Invoke-Step "Build the backend image" { docker build --platform linux/amd64 --provenance=false -t "${repo}:latest" "$root\backend" }
     Invoke-Step "Push the backend image" { docker push "${repo}:latest" }
 
     if (-not $SkipInfra) {
-        Invoke-Step "Create or update the infrastructure (review the plan, then type yes)" { terraform apply -input=false }
+        $approve = if ($AutoApprove) { "-auto-approve" } else { $null }   # $null is left out of the command
+        Invoke-Step "Create or update the infrastructure (review the plan, then type yes)" { terraform apply -input=false $approve }
     }
     $function = Get-Output backend_function
     Invoke-Step "Load the new image into Lambda" {
@@ -49,16 +52,21 @@ try {
         aws lambda wait function-updated-v2 --region $region --function-name $function
     }
 
+    # Built in a clean copy, so a running `npm run dev` in frontend/ is not disturbed.
+    $build = Join-Path ([IO.Path]::GetTempPath()) "shopnest-frontend-build"
     Invoke-Step "Build the frontend" {
-        Push-Location "$root\frontend"
+        if (Test-Path $build) { Remove-Item -Recurse -Force $build }
+        robocopy "$root\frontend" $build /E /XD node_modules .next out moonshine /XF .env.local /NFL /NDL /NJH /NJS /NP | Out-Null
+        $global:LASTEXITCODE = 0   # robocopy returns non-zero codes on success
+        Push-Location $build
         try { npm ci; if ($LASTEXITCODE -eq 0) { npm run build } } finally { Pop-Location }
     }
     $bucket = "s3://$(Get-Output frontend_bucket)"
     Invoke-Step "Upload the frontend" {
-        aws s3 sync "$root\frontend\out" $bucket --delete --exclude "*.wasm" --exclude "*.mjs"
+        aws s3 sync "$build\out" $bucket --delete --exclude "*.wasm" --exclude "*.mjs"
         # Browsers only run WebAssembly and JavaScript modules served with the right content type.
-        aws s3 cp "$root\frontend\out" $bucket --recursive --exclude "*" --include "*.wasm" --content-type application/wasm
-        aws s3 cp "$root\frontend\out" $bucket --recursive --exclude "*" --include "*.mjs" --content-type text/javascript
+        aws s3 cp "$build\out" $bucket --recursive --exclude "*" --include "*.wasm" --content-type application/wasm
+        aws s3 cp "$build\out" $bucket --recursive --exclude "*" --include "*.mjs" --content-type text/javascript
     }
     Invoke-Step "Clear the CDN cache" {
         aws cloudfront create-invalidation --distribution-id (Get-Output cloudfront_distribution_id) --paths "/*" --query "Invalidation.Id" --output text

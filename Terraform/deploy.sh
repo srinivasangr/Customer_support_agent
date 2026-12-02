@@ -31,12 +31,17 @@ aws lambda update-function-code --region "$region" --function-name "$(out backen
 aws lambda wait function-updated-v2 --region "$region" --function-name "$(out backend_function)"
 
 echo "== Frontend"
-(cd "$root/frontend" && npm ci && npm run build)
+# Built in a clean copy, so a running `npm run dev` in frontend/ is not disturbed.
+build="$(mktemp -d)/frontend"
+mkdir -p "$build"
+tar -C "$root/frontend" --exclude=node_modules --exclude=.next --exclude=out --exclude=public/moonshine \
+    --exclude=.env.local -cf - . | tar -C "$build" -xf -
+(cd "$build" && npm ci && npm run build)
 bucket="s3://$(out frontend_bucket)"
-aws s3 sync "$root/frontend/out" "$bucket" --delete --exclude "*.wasm" --exclude "*.mjs"
+aws s3 sync "$build/out" "$bucket" --delete --exclude "*.wasm" --exclude "*.mjs"
 # Browsers only run WebAssembly and JavaScript modules served with the right content type.
-aws s3 cp "$root/frontend/out" "$bucket" --recursive --exclude "*" --include "*.wasm" --content-type application/wasm
-aws s3 cp "$root/frontend/out" "$bucket" --recursive --exclude "*" --include "*.mjs" --content-type text/javascript
+aws s3 cp "$build/out" "$bucket" --recursive --exclude "*" --include "*.wasm" --content-type application/wasm
+aws s3 cp "$build/out" "$bucket" --recursive --exclude "*" --include "*.mjs" --content-type text/javascript
 aws cloudfront create-invalidation --distribution-id "$(out cloudfront_distribution_id)" --paths "/*" \
   --query "Invalidation.Id" --output text
 
