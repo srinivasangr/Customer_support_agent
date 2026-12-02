@@ -12,6 +12,8 @@ returns after the customer confirms, and hands cases to a human on the support D
 | `Terraform/` | AWS deployment (CloudFront, S3, ECS Fargate, RDS + pgvector, Langfuse on EC2) |
 | `docs/` | [Architecture](docs/architecture.md), [data model](docs/data-model.md) |
 
+Step-by-step setup, secrets, AWS hosting, pause and destroy: **[GUIDE.md](GUIDE.md)**.
+
 ## Run it locally
 
 You need [uv](https://docs.astral.sh/uv/), Node.js 20+, Docker Desktop, and a Gemini API key.
@@ -90,5 +92,6 @@ off-topic rule was too soft (the agent once answered a trivia question).
 
 ## Deploy to AWS
 
-See `Terraform/README.md`: `.\Terraform\deploy.ps1` creates everything (after showing the plan) and uploads
-both apps. About $130 a month with Langfuse, $65 without; `terraform destroy` removes it all.
+See [GUIDE.md](GUIDE.md) section 3 (and `Terraform/README.md` for the design): `.\Terraform\deploy.ps1` creates
+everything (after showing the plan) and uploads both apps; `.\Terraform\destroy.ps1 -Pause / -Resume` or
+`.\Terraform\destroy.ps1` to pause or remove it. About $130 a month with Langfuse, $65 without; `terraform destroy` removes it all.
